@@ -82,7 +82,7 @@
     return '<li class="case"' + (i !== undefined ? ' data-row="' + i + '"' : "") + '><div class="kind' + (c.type === "미확인" ? " un" : "") + '">' + (c.type === "미확인" ? "종류 미확인" : c.type) + '<span>' + PART_LABEL[c.part] + '</span>' +
       '<span class="vt' + (c.vt === "시공 전후" ? " ba" : "") + '">' + c.vt + '</span></div>' +
       '<div><span class="ttl">' + esc(c.title) + '</span><span class="cmeta">' + tg + c.d + ' 게시</span></div>' +
-      '<a href="https://youtu.be/' + c.id + '" target="_blank" rel="noopener">' + ico("play") + '영상 보기<span class="ext">외부 이동</span></a></li>';
+      '<a href="https://youtu.be/' + c.id + '" target="_blank" rel="noopener" data-vid="' + c.id + '" data-vtitle="' + esc(c.title) + '">' + ico("play") + '영상 보기<span class="ext">외부 이동</span></a></li>';
   }
   /* 특허와 인증: 종류별 증서 모음, 누르면 크게 보기 */
   function certList(){ return CERTS.filter(function(c){ return c.k === state.certKind; }); }
@@ -121,13 +121,43 @@
     if(lb.from && document.body.contains(lb.from)) lb.from.focus();
   }
   function lbStep(d){ var n = certList().length; lb.i = (lb.i + d + n) % n; lbShow(); }
+  /* 영상 보기: 같은 화면 위에 창을 띄우고 유튜브 재생기를 넣는다. 누를 때만 재생기를 만들고, 닫으면 지운다 */
+  var vb = { el:null, from:null };
+  function vbOpen(id, title, from){
+    if(!/^[\w-]{11}$/.test(id)) return false;
+    if(!vb.el){
+      var d = document.createElement("div");
+      d.className = "lb vb"; d.hidden = true; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label","영상 재생");
+      d.innerHTML = '<div class="lbin vbin"><div class="vframe"></div><p class="lbcap"></p><div class="lbbtn"><a class="btn line" data-yt target="_blank" rel="noopener">유튜브에서 보기<span class="ext">외부 이동</span></a><button type="button" class="btn" data-vb="close">닫기</button></div></div>';
+      document.body.appendChild(d); vb.el = d;
+    }
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+    f.title = title || "영상";
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.setAttribute("allowfullscreen", "");
+    f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    var fr = vb.el.querySelector(".vframe"); fr.textContent = ""; fr.appendChild(f);
+    vb.el.querySelector(".lbcap").textContent = title || "";
+    vb.el.querySelector("[data-yt]").href = "https://youtu.be/" + id;
+    vb.from = from; vb.el.hidden = false; document.body.classList.add("lbopen");
+    vb.el.querySelector('[data-vb="close"]').focus();
+    return true;
+  }
+  function vbClose(){
+    if(!vb.el || vb.el.hidden) return;
+    vb.el.querySelector(".vframe").textContent = "";
+    vb.el.hidden = true; document.body.classList.remove("lbopen");
+    if(vb.from && document.body.contains(vb.from)) vb.from.focus();
+  }
   document.addEventListener("keydown", function(e){
-    if(!lb.el || lb.el.hidden) return;
-    if(e.key === "Escape"){ lbClose(); }
-    else if(e.key === "ArrowLeft"){ lbStep(-1); }
-    else if(e.key === "ArrowRight"){ lbStep(1); }
+    var box = (vb.el && !vb.el.hidden) ? vb.el : ((lb.el && !lb.el.hidden) ? lb.el : null);
+    if(!box) return;
+    if(e.key === "Escape"){ if(box === vb.el) vbClose(); else lbClose(); }
+    else if(box === lb.el && e.key === "ArrowLeft"){ lbStep(-1); }
+    else if(box === lb.el && e.key === "ArrowRight"){ lbStep(1); }
     else if(e.key === "Tab"){
-      var b = lb.el.querySelectorAll("button"), f = b[0], l = b[b.length - 1];
+      var b = box.querySelectorAll("button, a[href], iframe"), f = b[0], l = b[b.length - 1];
       if(e.shiftKey && document.activeElement === f){ e.preventDefault(); l.focus(); }
       else if(!e.shiftKey && document.activeElement === l){ e.preventDefault(); f.focus(); }
     }
@@ -137,7 +167,7 @@
   function vidRow(c, i, kind){
     return '<li class="case"' + (i !== undefined ? ' data-nrow="' + i + '"' : "") + '><div class="kind">' + kind + '</div>' +
       '<div><span class="ttl">' + esc(c.title) + '</span><span class="cmeta">' + (c.tg ? esc(c.tg) + ' · ' : "") + c.d + ' 게시</span></div>' +
-      '<a href="https://youtu.be/' + c.id + '" target="_blank" rel="noopener">' + ico("play") + '영상 보기<span class="ext">외부 이동</span></a></li>';
+      '<a href="https://youtu.be/' + c.id + '" target="_blank" rel="noopener" data-vid="' + c.id + '" data-vtitle="' + esc(c.title) + '">' + ico("play") + '영상 보기<span class="ext">외부 이동</span></a></li>';
   }
   function newsHTML(){
     var cnt = function(g){ return NEWS.filter(function(n){ return n.g===g; }).length; };
@@ -164,7 +194,7 @@
     var rows = COMPARE[state.part].slice(0, 2).map(function(r){
       return '<div class="vsbox o"><span class="t">' + esc(r.s) + '</span>' + esc(r.old) + '</div><div class="vsbox"><span class="t">&nbsp;</span>' + esc(r.pen) + '</div>';
     }).join("");
-    var promo = state.part === "wall" ? '<div class="promo"><b>에어레카 프로젝트 50</b><p>' + PROJ + '</p><p class="src">' + PROJ_SRC + ' <a href="' + VID + '" target="_blank" rel="noopener">영상에서 신청 방법 확인</a><span class="ext">외부 이동</span></p></div>' : "";
+    var promo = state.part === "wall" ? '<div class="promo"><b>에어레카 프로젝트 50</b><p>' + PROJ + '</p><p class="src">' + PROJ_SRC + ' <a href="' + VID + '" target="_blank" rel="noopener" data-vid="b615Dmhrm4k" data-vtitle="에어레카 프로젝트 50 안내 영상">영상에서 신청 방법 확인</a><span class="ext">외부 이동</span></p></div>' : "";
     var chips = state.part === "roof" ? '<div style="margin-top:26px">' + chipsHTML() + '</div>' : "";
     return '<div class="sheet"><div class="hd"><h2>' + sym.ask + '</h2><span class="k">맞는 공법: ' + sym.names + '</span></div>' +
       '<p class="note">' + esc(NOTE[state.part]) + '</p>' +
@@ -177,7 +207,7 @@
     return '<section class="pband" aria-label="에어레카 프로젝트 50 안내"><div class="wrap"><div class="ptxt">' +
       '<span class="ptit">에어레카 프로젝트 50</span><span class="pchk">신청 기간 확인 필요</span>' +
       '<p>' + PROJ + '</p><p class="src">' + PROJ_SRC + ' 신청 방법은 영상에서 확인하세요.</p></div>' +
-      '<div class="pact"><a class="btn line" href="' + VID + '" target="_blank" rel="noopener">' + ico("play") + '영상에서 확인하기<span class="ext">외부 이동</span></a>' +
+      '<div class="pact"><a class="btn line" href="' + VID + '" target="_blank" rel="noopener" data-vid="b615Dmhrm4k" data-vtitle="에어레카 프로젝트 50 안내 영상">' + ico("play") + '영상에서 확인하기<span class="ext">외부 이동</span></a>' +
       '<button type="button" class="btn" data-kind="에어레카 프로젝트 50 문의">프로젝트 50 문의하기</button></div></div></section>';
   }
   function viewHome(){
@@ -193,7 +223,7 @@
             return '<li><a href="about.html?cert=' + k[0] + '#certs">' + k[1] + ' ' + n + '건</a></li>';
           }).join("") + '</ul></div>' +
         '<div><h2>' + ico("cube") + '에어레카</h2><p class="lede">AI 기반 건축물 외벽 균열 정밀 진단 시스템입니다. 2025년 12월에 런칭했습니다. 경험에 데이터를 더합니다.</p></div></div></div></section>' +
-      '<section class="sec alt"><div class="wrap"><h2>비슷한 건물의 시공사례</h2><p class="lede">지붕, 외벽, 바닥에서 하나씩 골랐습니다. 영상은 유튜브에서 열립니다.</p><ul class="rows">' + picks + '</ul>' +
+      '<section class="sec alt"><div class="wrap"><h2>비슷한 건물의 시공사례</h2><p class="lede">지붕, 외벽, 바닥에서 하나씩 골랐습니다. 영상을 누르면 창으로 재생됩니다.</p><ul class="rows">' + picks + '</ul>' +
         '<p style="margin-top:20px"><a class="btn line" href="cases.html">시공사례 전체 보기</a></p></div></section>' + bandHTML();
   }
 
@@ -251,7 +281,7 @@
       (rows.length > shown.length ? '<button type="button" class="btn line" data-more="' + shown.length + '">영상 ' + Math.min(20, rows.length - shown.length) + '편 더 보기</button>' : "") +
       (any ? '<button type="button" class="pall" data-creset="1">조건 모두 지우기</button>' : "") + '</div>';
     return '<section class="sec"><div class="wrap"><h1>우리 건물과 비슷한 사례를 찾으세요</h1>' +
-      '<p class="lede">옥상남TV 영상 가운데 지붕, 외벽, 바닥을 시공한 ' + CASES.length + '편입니다. 부위, 건물 종류, 영상 종류를 고르면 비슷한 영상만 남습니다. 영상은 <a href="https://www.youtube.com/@roofmanTV" target="_blank" rel="noopener">옥상남TV</a>' + EXT + '에서 열립니다.</p>' +
+      '<p class="lede">옥상남TV 영상 가운데 지붕, 외벽, 바닥을 시공한 ' + CASES.length + '편입니다. 부위, 건물 종류, 영상 종류를 고르면 비슷한 영상만 남습니다. 영상을 누르면 창으로 재생됩니다. 전체 영상은 <a href="https://www.youtube.com/@roofmanTV" target="_blank" rel="noopener">옥상남TV</a>' + EXT + '에서 볼 수 있습니다.</p>' +
       tp +
       '<div class="tabs compact" role="group" aria-label="건물 종류 선택"><span class="group-label">건물 종류</span>' + tt + '</div>' +
       '<div class="tabs compact" role="group" aria-label="영상 종류 선택"><span class="group-label">영상 종류</span>' + vv + '</div>' +
@@ -278,7 +308,7 @@
       '<div><h2>연혁</h2><ul class="rows"><li><b>2025년 12월</b> 에어레카(AI 기반 건축물 외벽 균열 정밀 진단 시스템) 런칭</li><li><b>2025년 12월</b> 환경표지 인증 갱신(루프가드, 방수 바닥재용 페인트)</li></ul>' +
       '<p class="lede">전체 연혁은 <a href="https://pentech.kr/kor/about/history.html" target="_blank" rel="noopener">기존 사이트</a>' + EXT + '에서 볼 수 있습니다.</p></div></div></div></section>' +
       '<section class="sec" id="areka-videos"><div class="wrap"><h2>에어레카 영상 ' + AREKA.length + '편</h2>' +
-      '<p class="lede">AI 드론 진단 현장, 출범식, 전시 소개를 옥상남TV에서 모았습니다. 영상은 유튜브에서 열립니다.</p><ul class="rows">' + AREKA.map(function(c){ return vidRow(c, undefined, "에어레카"); }).join("") + '</ul></div></section>' +
+      '<p class="lede">AI 드론 진단 현장, 출범식, 전시 소개를 옥상남TV에서 모았습니다. 영상을 누르면 창으로 재생됩니다.</p><ul class="rows">' + AREKA.map(function(c){ return vidRow(c, undefined, "에어레카"); }).join("") + '</ul></div></section>' +
       '<section class="sec alt" id="news"><div class="wrap"><h2>옥상남TV 회사 소식 ' + NEWS.length + '편</h2>' +
       '<p class="lede">업무협약, 전시와 박람회, 해외 활동, 행사 영상입니다. 시공 영상은 시공사례에서 볼 수 있습니다.</p>' + newsHTML() +
       '<p class="fnote">영상 목록은 옥상남TV 동영상 탭의 공개 영상 393편을 2026-12-03에 모아 제목과 설명으로 나눈 것입니다. 분류는 제목과 설명에 적힌 말을 따랐고, 제목은 유튜브 원제에서 해시태그와 편 번호를 덜어낸 것입니다.</p></div></section>' +
@@ -371,7 +401,13 @@
   function focusBy(sel){ var el = view.querySelector(sel); if(el) el.focus(); }
 
   document.addEventListener("click", function(e){
+    if(e.target.classList && e.target.classList.contains("lb")){ vbClose(); lbClose(); return; }
+    var v = e.target.closest("a[data-vid]");
+    if(v && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey){
+      if(vbOpen(v.dataset.vid, v.dataset.vtitle || "", v)){ e.preventDefault(); return; }
+    }
     var t = e.target.closest("button,a"); if(!t) return;
+    if(t.dataset.vb !== undefined){ vbClose(); return; }
     if(t.dataset.step !== undefined){ selectStep(Number(t.dataset.step)); return; }
     if(t.dataset.sym !== undefined){ state.part = t.dataset.sym; animPick = true; render(); focusBy('[data-sym="' + state.part + '"]'); return; }
     if(t.dataset.kind !== undefined){ location.href = "inquiry.html?kind=" + encodeURIComponent(t.dataset.kind); return; }
