@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상담 신청 | 펜테크 시제품</title>
+<meta name="description" content="㈜펜테크 사이트를 재설계한 웹프로그래밍 기말 프로젝트 시제품입니다. 비공식 사이트입니다.">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body data-page="inquiry">
+<div class="strip">
+  <div class="wrap">
+    <span><b>비공식 시제품</b> 웹프로그래밍 기말 프로젝트용 재설계 샘플입니다. ㈜펜테크의 공식 사이트가 아닙니다.</span>
+    <span>전화번호는 예시 값이고, 문의는 실제로 전송되지 않습니다.</span>
+  </div>
+</div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">펜테크<small>시제품</small></a>
+    <nav aria-label="주 메뉴">
+      <a href="methods.html" data-route="methods">공법 찾기</a>
+      <a href="cases.html" data-route="cases">시공사례</a>
+      <a href="about.html" data-route="about">회사소개</a>
+      <a href="faq.html" data-route="faq">자주 묻는 질문</a>
+    </nav>
+    <div class="contact">
+      <span class="tel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>전화 1599-0000<small>예시 값</small></span>
+      <a class="btn" href="inquiry.html" data-route="inquiry" aria-current="page">상담 신청</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"><div id="view"><section class="sec"><div class="wrap"><h1>상담 신청</h1><p class="lede">필요한 내용만 적으면 됩니다. 파일 첨부는 선택입니다.</p><div class="formgrid" style="margin-top:28px"><form id="inq" novalidate><p class="warnbox">이 시제품은 문의를 보내지 않습니다. 입력 확인 화면만 동작하니 실제 이름, 전화번호, 이메일은 적지 마세요.</p><fieldset><legend>문의 종류</legend><div class="radios"><label><input type="radio" name="kind" value="견적문의" checked>견적문의</label><label><input type="radio" name="kind" value="협약문의">협약문의</label><label><input type="radio" name="kind" value="에어레카 프로젝트 50 문의">에어레카 프로젝트 50 문의</label></div><p class="projnote">에어레카 프로젝트 50의 신청 방법과 기간은 <a href="https://www.youtube.com/watch?v=b615Dmhrm4k" target="_blank" rel="noopener">옥상남TV 영상</a><span class="ext">외부 이동</span>에서 확인하세요.</p></fieldset><div class="field" data-f="name"><label for="f-name">담당자명<span class="req">필수</span></label><input id="f-name" type="text" autocomplete="off"><p class="err" hidden></p></div><div class="field" data-f="company"><label for="f-company">회사명<span class="opt">선택</span></label><input id="f-company" type="text" autocomplete="off"></div><div class="field" data-f="tel"><label for="f-tel">연락처<span class="req">필수</span></label><input id="f-tel" type="tel" inputmode="tel" placeholder="예: 010-0000-0000" autocomplete="off"><p class="err" hidden></p></div><div class="field" data-f="email"><label for="f-email">이메일<span class="opt">선택</span></label><input id="f-email" type="email" placeholder="예: name@example.com" autocomplete="off"><p class="err" hidden></p></div><div class="field" data-f="body"><label for="f-body">문의 내용<span class="req">필수</span></label><textarea id="f-body" placeholder="예: 옥상 누수, 건물 종류, 궁금한 점"></textarea><p class="err" hidden></p></div><div class="field"><label for="f-file">사진이나 도면<span class="opt">선택</span></label><input id="f-file" type="file"></div><div><label class="consent" id="consent"><input id="f-agree" type="checkbox"><span>개인정보 수집에 동의합니다. 문의에 대한 회신 목적으로만 사용되며, 문의 응대 후 파기됩니다.</span></label><p class="err" id="agree-err" hidden>동의에 체크해야 입력 확인을 마칠 수 있습니다.</p></div><div><button type="submit" class="btn">입력 확인</button></div><div id="inq-result" aria-live="polite"></div></form><aside><h2 style="font-size:26px;margin-bottom:10px">상담 후에는 이렇게 진행됩니다</h2><ol class="flow"><li><span class="n">1</span><span><b>상담 신청</b><span class="d">문제가 생긴 곳과 건물 종류를 알려 주세요.</span></span></li><li><span class="n">2</span><span><b>사전 진단</b><span class="d">현장 상태를 보고 적용 가능 여부를 판단합니다.</span></span></li><li><span class="n">3</span><span><b>시공</b><span class="d">공법에 정해진 공정 순서대로 진행합니다.</span></span></li></ol><div class="tel-box"><b>전화로 문의하기</b><p class="tel2">1599-0000</p><p>예시 값입니다. 실제 번호가 아닙니다. 실제 문의는 기존 사이트의 안내를 이용하세요.</p></div></aside></div></div></section></div></main>
+
+<footer>
+  <div class="wrap">
+    <dl>
+      <dt>본사 및 기업부설연구소</dt><dd>인천광역시</dd>
+      <dt>제2공장</dt><dd>인천광역시</dd>
+    </dl>
+    <p>공법, 질문과 답, 용어 풀이, 사례와 기사 제목은 2026-11-30에 공개된 ㈜펜테크 사이트의 글을 정리한 것입니다. 사례 제목은 해시태그와 현장 이름을 뺐습니다.</p>
+    <p>시공 전후 비교는 같은 현장의 공정 사진이 확인된 월터가드와 로드가드에만 넣었습니다. 월터가드의 "시공 중" 사진은 도장이 끝나기 전의 모습입니다.</p>
+    <p>사진은 pentech.kr의 공법 소개 쪽에 있는 시공 현장 사진이며 ㈜펜테크의 저작물입니다. 이 시제품이 만든 사진이 아닙니다. 아이콘은 직접 그린 것입니다.</p>
+    <p>특허 수는 기존 사이트 안에서 서로 다르게 적혀 있어 숫자를 쓰지 않았습니다. 색견본 칩의 색은 공정 순서를 보이기 위한 도식입니다.</p>
+    <p>에어레카 프로젝트 50과 에어레카 설명은 옥상남TV 영상(2026-11-23 게시)의 설명에서 확인된 문장입니다. 신청 방법과 기간은 영상 설명에 없어 쓰지 않았습니다.</p>
+    <p>시공사례와 소식 영상의 목록은 옥상남TV 동영상 탭(2026-12-03 수집)에서, 특허와 인증 이미지는 pentech.kr에서 가져왔습니다. 영상은 유튜브 링크로만 연결합니다.</p>
+    <p>소식, 협약사 리스트, 시방서는 <a href="https://pentech.kr/" target="_blank" rel="noopener">기존 사이트</a><span class="ext">외부 이동</span>에서 확인하세요.</p>
+  </div>
+</footer>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
