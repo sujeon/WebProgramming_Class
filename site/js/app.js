@@ -187,7 +187,11 @@
       '<p class="sub">건설보수를 전문으로 하는 기업 ㈜펜테크입니다. 옥상 누수, 외벽 균열, 지하주차장 바닥을 보수합니다. 문제가 생긴 곳을 고르면 맞는 공법을 바로 보여 드립니다.</p>' +
       syms + sheetHTML() + '</div></section>' +
       '<section class="sec"><div class="wrap"><div class="two">' +
-        '<div><h2>' + ico("shield") + '인증과 특허로 확인합니다</h2><p class="lede">증서는 회사소개에서 볼 수 있습니다.</p><ul class="proof"><li>특허증</li><li>상품등록증</li><li>환경표시 인증서</li></ul></div>' +
+        '<div><h2>' + ico("shield") + '인증과 특허로 확인합니다</h2><p class="lede">증서 이미지를 눌러 크게 볼 수 있습니다. 종류를 누르면 회사소개의 증서 모음으로 이동합니다.</p><ul class="proof">' +
+          [["pt", "특허증"], ["tm", "상품등록증"], ["eco", "환경표시 인증서"]].map(function(k){
+            var n = CERTS.filter(function(c){ return c.k === k[0]; }).length;
+            return '<li><a href="about.html?cert=' + k[0] + '#certs">' + k[1] + ' ' + n + '건</a></li>';
+          }).join("") + '</ul></div>' +
         '<div><h2>' + ico("cube") + '에어레카</h2><p class="lede">AI 기반 건축물 외벽 균열 정밀 진단 시스템입니다. 2025년 12월에 런칭했습니다. 경험에 데이터를 더합니다.</p></div></div></div></section>' +
       '<section class="sec alt"><div class="wrap"><h2>비슷한 건물의 시공사례</h2><p class="lede">지붕, 외벽, 바닥에서 하나씩 골랐습니다. 영상은 유튜브에서 열립니다.</p><ul class="rows">' + picks + '</ul>' +
         '<p style="margin-top:20px"><a class="btn line" href="cases.html">시공사례 전체 보기</a></p></div></section>' + bandHTML();
@@ -260,7 +264,7 @@
     var press = PRESS.map(function(p){ return '<li class="press"><span class="src">' + esc(p.src) + '</span>' + esc(p.t) + '</li>'; }).join("");
     return '<section class="sec"><div class="wrap"><h1>건설보수를 전문으로 하는 기업 ㈜펜테크</h1>' +
       '<p class="lede">정확한 공법과 검증된 기술력으로 건축물에 새로운 가치를 더하고, 안전한 주거 환경과 지속가능한 미래 공간을 만들어갑니다.</p></div></section>' +
-      '<section class="sec alt"><div class="wrap"><h2>특허와 인증</h2>' +
+      '<section class="sec alt" id="certs"><div class="wrap"><h2>특허와 인증</h2>' +
       '<p class="lede">기존 사이트의 특허 및 인증 쪽에 올라온 증서입니다. 증서를 누르면 크게 볼 수 있습니다.</p>' + certHTML() + '</div></section>' +
       '<section class="sec"><div class="wrap"><h2>언론에서 본 펜테크</h2>' +
       '<p class="lede">기존 사이트 언론보도의 기사 제목과 매체명입니다. 예시로 3건을 골랐고, 게재일은 확인하지 못해 적지 않았습니다.</p><ul class="rows">' + press + '</ul>' +
@@ -361,6 +365,7 @@
     var part = q.get("part"); if(part === "roof" || part === "wall" || part === "floor"){ state.part = part; }
     var kind = q.get("kind"); if(["견적문의","협약문의","에어레카 프로젝트 50 문의"].indexOf(kind) >= 0){ state.kind = kind; }
     var g = q.get("g"); if(g && FAQ_GROUPS.indexOf(g) >= 0){ state.faq = g; state.faqOpen = -1; }
+    var cert = q.get("cert"); if(cert === "tm" || cert === "pt" || cert === "eco"){ state.certKind = cert; }
   }
   function focusBy(sel){ var el = view.querySelector(sel); if(el) el.focus(); }
 
