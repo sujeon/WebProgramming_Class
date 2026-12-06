@@ -181,6 +181,7 @@
       (rows.length > shown.length ? '<div class="morebox"><button type="button" class="btn line" data-nmore="' + shown.length + '">소식 ' + Math.min(10, rows.length - shown.length) + '편 더 보기</button></div>' : "");
   }
   function bandHTML(){
+    if(document.body.dataset.page === "home") return "";
     return '<section class="band"><div class="wrap"><h2>민원은 줄이고, 책임은 분명하게. 상담이 필요하신가요?</h2><a class="btn" href="inquiry.html">상담 신청</a></div></section>';
   }
   function compareTable(part){
@@ -294,30 +295,45 @@
       '<p class="fnote">' + CASES_NOTE + '</p></div></section>' + bandHTML();
   }
 
+  /* 연혁: 시기(era) 넷, 최근 순. 시기 안에서 연도, 달, 내용 순 */
+  function historyHTML(){
+    return HISTORY.map(function(g){
+      return '<div class="era"><div class="era-h"><h3>' + esc(g.name) + '</h3><p class="per">' + esc(g.p) + '</p><p class="sub">' + esc(g.sub) + '</p></div>' +
+        g.y.map(function(y){
+          return '<div class="yr"><h4>' + esc(y.y) + '년</h4><ul class="ms">' +
+            y.m.map(function(m){
+              return '<li><b class="mo">' + Number(m[0]) + '월</b><div>' + m[1].map(function(t){ return '<p>' + esc(t) + '</p>'; }).join("") + '</div></li>';
+            }).join("") + '</ul></div>';
+        }).join("") + '</div>';
+    }).join("");
+  }
+
   /* ── 화면: 회사소개 ── */
   function viewAbout(){
     var press = PRESS.map(function(p){ return '<li class="press"><span class="src">' + esc(p.src) + '</span>' + esc(p.t) + '</li>'; }).join("");
     return '<section class="sec"><div class="wrap"><h1>건설보수를 전문으로 하는 기업 ㈜펜테크</h1>' +
       '<p class="lede">정확한 공법과 검증된 기술력으로 건축물에 새로운 가치를 더하고, 안전한 주거 환경과 지속가능한 미래 공간을 만들어갑니다.</p>' +
-      '<ul class="jump" aria-label="이 쪽의 구역으로 이동"><li><a href="#certs">특허와 인증</a></li><li><a href="#press">언론</a></li><li><a href="#areka">에어레카</a></li><li><a href="#areka-videos">에어레카 영상</a></li><li><a href="#news">회사 소식 영상</a></li><li><a href="#partner">협약 문의</a></li></ul></div></section>' +
-      '<section class="sec alt" id="certs"><div class="wrap"><h2>특허와 인증</h2>' +
+      '<ul class="jump" aria-label="이 쪽의 구역으로 이동"><li><a href="#history">연혁</a></li><li><a href="#certs">특허와 인증</a></li><li><a href="#press">언론</a></li><li><a href="#areka">에어레카</a></li><li><a href="#areka-videos">에어레카 영상</a></li><li><a href="#news">회사 소식 영상</a></li><li><a href="#partner">협약 문의</a></li></ul></div></section>' +
+      '<section class="sec alt" id="history"><div class="wrap"><h2>연혁</h2>' +
+      '<p class="lede">2007년 4월 ㈜펜테크 설립부터 2025년 12월까지, 네 시기로 나누어 최근 순으로 적었습니다.</p>' + historyHTML() +
+      '<p class="fnote">연혁은 pentech.kr 회사소개의 연혁 쪽에서 2026-12-06에 옮겨 적었습니다. 시기 이름과 소제목도 그 쪽의 것입니다. 원본은 <a href="https://pentech.kr/kor/about/history.html" target="_blank" rel="noopener">기존 사이트 연혁</a>' + EXT + '에서 볼 수 있습니다.</p></div></section>' +
+      '<section class="sec" id="certs"><div class="wrap"><h2>특허와 인증</h2>' +
       '<p class="lede">기존 사이트의 특허 및 인증 쪽에 올라온 증서입니다. 증서를 누르면 크게 볼 수 있습니다.</p>' + certHTML() + '</div></section>' +
-      '<section class="sec" id="press"><div class="wrap"><h2>언론에서 본 펜테크</h2>' +
+      '<section class="sec alt" id="press"><div class="wrap"><h2>언론에서 본 펜테크</h2>' +
       '<p class="lede">기존 사이트 언론보도의 기사 제목과 매체명입니다. 예시로 3건을 골랐고, 게재일은 확인하지 못해 적지 않았습니다.</p><ul class="rows">' + press + '</ul>' +
       '<p class="lede">전체 기사는 <a href="https://pentech.kr/kor/news/list_gallery.html" target="_blank" rel="noopener">기존 사이트 언론보도</a>' + EXT + '에서 볼 수 있습니다.</p></div></section>' +
-      '<section class="sec alt" id="areka"><div class="wrap"><div class="two"><div><h2>에어레카</h2>' +
+      '<section class="sec" id="areka"><div class="wrap"><div class="two"><div><h2>에어레카</h2>' +
         '<h3 style="margin-top:12px">무엇을 하는가</h3><p class="lede" style="margin-top:4px">AI 기반 건축물 외벽 균열 정밀 진단 시스템입니다. AI·드론 기술로 건물을 더 정밀하게 관리하고, 데이터 기반 진단으로 위험 요소를 더 빠르게 발견하고 더 안전하게 대응합니다.</p>' +
         '<h3 style="margin-top:16px">결과는 무엇인가</h3><p class="lede" style="margin-top:4px">건물의 상태를 데이터로 기록하고, 보수 시공 과정과 결과를 객관적으로 확인할 수 있도록 돕는 건물 유지보수 플랫폼입니다. 건물을 3D로 확인하고, AI 균열 진단부터 보수 시공, 결과 검증까지 연결합니다.</p>' +
-        '<p class="src" style="font-size:15px;color:var(--muted)">출처: <a href="' + VID + '" target="_blank" rel="noopener">옥상남TV 영상</a>' + EXT + ', 2026-11-23 게시</p>' +
+        '<p class="src" style="font-size:calc(15px*var(--fs));color:var(--muted)">출처: <a href="' + VID + '" target="_blank" rel="noopener">옥상남TV 영상</a>' + EXT + ', 2026-11-23 게시</p>' +
         '<h3 style="margin-top:16px">지금 진행하는 일</h3><div class="promo"><b>에어레카 프로젝트 50</b><p>' + PROJ + '</p><p class="src">신청 기간 확인 필요. 신청 방법은 영상에서 확인하세요.</p></div></div>' +
-      '<div><h2>연혁</h2><ul class="rows"><li><b>2025년 12월</b> 에어레카(AI 기반 건축물 외벽 균열 정밀 진단 시스템) 런칭</li><li><b>2025년 12월</b> 환경표지 인증 갱신(루프가드, 방수 바닥재용 페인트)</li></ul>' +
-      '<p class="lede">전체 연혁은 <a href="https://pentech.kr/kor/about/history.html" target="_blank" rel="noopener">기존 사이트</a>' + EXT + '에서 볼 수 있습니다.</p></div></div></div></section>' +
-      '<section class="sec" id="areka-videos"><div class="wrap"><h2>에어레카 영상 ' + AREKA.length + '편</h2>' +
+      '</div></div></section>' +
+      '<section class="sec alt" id="areka-videos"><div class="wrap"><h2>에어레카 영상 ' + AREKA.length + '편</h2>' +
       '<p class="lede">AI 드론 진단 현장, 출범식, 전시 소개를 옥상남TV에서 모았습니다. 영상을 누르면 창으로 재생됩니다.</p><ul class="rows">' + AREKA.map(function(c){ return vidRow(c, undefined, "에어레카"); }).join("") + '</ul></div></section>' +
-      '<section class="sec alt" id="news"><div class="wrap"><h2>옥상남TV 회사 소식 ' + NEWS.length + '편</h2>' +
+      '<section class="sec" id="news"><div class="wrap"><h2>옥상남TV 회사 소식 ' + NEWS.length + '편</h2>' +
       '<p class="lede">업무협약, 전시와 박람회, 해외 활동, 행사 영상입니다. 시공 영상은 시공사례에서 볼 수 있습니다.</p>' + newsHTML() +
       '<p class="fnote">영상 목록은 옥상남TV 동영상 탭의 공개 영상 393편을 2026-12-03에 모아 제목과 설명으로 나눈 것입니다. 분류는 제목과 설명에 적힌 말을 따랐고, 제목은 유튜브 원제에서 해시태그와 편 번호를 덜어낸 것입니다.</p></div></section>' +
-      '<section class="sec" id="partner"><div class="wrap"><h2>함께할 협약사를 찾습니다</h2><p class="lede">협약을 원하시면 상담 신청에서 문의 종류를 "협약문의"로 고르세요. 협약사 리스트는 <a href="https://pentech.kr/kor/partner/list.html" target="_blank" rel="noopener">기존 사이트</a>' + EXT + '에 있습니다.</p>' +
+      '<section class="sec alt" id="partner"><div class="wrap"><h2>함께할 협약사를 찾습니다</h2><p class="lede">협약을 원하시면 상담 신청에서 문의 종류를 "협약문의"로 고르세요. 협약사 리스트는 <a href="https://pentech.kr/kor/partner/list.html" target="_blank" rel="noopener">기존 사이트</a>' + EXT + '에 있습니다.</p>' +
       '<p style="margin-top:18px"><a class="btn line" href="inquiry.html">협약 문의하기</a></p></div></section>' + bandHTML();
   }
 
@@ -349,11 +365,11 @@
         '<div class="field"><label for="f-file">사진이나 도면<span class="opt">선택</span></label><input id="f-file" type="file"></div>' +
         '<div><label class="consent" id="consent"><input id="f-agree" type="checkbox"><span>개인정보 수집에 동의합니다. 문의에 대한 회신 목적으로만 사용되며, 문의 응대 후 파기됩니다.</span></label><p class="err" id="agree-err" role="alert" hidden>동의에 체크해야 입력 확인을 마칠 수 있습니다.</p></div>' +
         '<div><button type="submit" class="btn">입력 확인</button></div><div id="inq-result" aria-live="polite"></div></form>' +
-      '<aside><h2 style="font-size:26px;margin-bottom:10px">상담 후에는 이렇게 진행됩니다</h2><ol class="flow">' +
+      '<aside><h2 style="font-size:calc(26px*var(--fs));margin-bottom:10px">상담 후에는 이렇게 진행됩니다</h2><ol class="flow">' +
         '<li><span class="n">1</span><span><b>상담 신청</b><span class="d">문제가 생긴 곳과 건물 종류를 알려 주세요.</span></span></li>' +
         '<li><span class="n">2</span><span><b>사전 진단</b><span class="d">현장 상태를 보고 적용 가능 여부를 판단합니다.</span></span></li>' +
         '<li><span class="n">3</span><span><b>시공</b><span class="d">공법에 정해진 공정 순서대로 진행합니다.</span></span></li></ol>' +
-      '<div class="tel-box"><b>전화로 문의하기</b><p class="tel2">1599-0000</p><p>예시 값입니다. 실제 번호가 아닙니다. 실제 문의는 기존 사이트의 안내를 이용하세요.</p></div></aside></div></div></section>';
+      '<div class="tel-box"><b>전화로 문의하기</b><p class="tel2">1599-7041</p><p>고객문의 전화입니다.</p></div></aside></div></div></section>';
   }
   function setErr(field, msg){
     var box = document.querySelector('[data-f="' + field + '"]'); if(!box) return;
