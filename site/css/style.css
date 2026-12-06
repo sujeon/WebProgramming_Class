@@ -335,3 +335,6 @@ footer dd{margin:0}
   .sheet{padding:20px 18px 22px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body[data-page="home"] footer{position:relative;isolation:isolate;overflow:hidden}
+body[data-page="home"] footer::before{content:"";position:absolute;inset:0;z-index:-1;background:url(../images/company_s03_01.webp) center 8%/cover no-repeat;opacity:.5;filter:brightness(.55)}
