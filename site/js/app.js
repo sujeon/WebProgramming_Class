@@ -82,7 +82,7 @@
     return '<li class="case"' + (i !== undefined ? ' data-row="' + i + '"' : "") + '><div class="kind' + (c.type === "미확인" ? " un" : "") + '">' + (c.type === "미확인" ? "종류 미확인" : c.type) + '<span>' + PART_LABEL[c.part] + '</span>' +
       '<span class="vt' + (c.vt === "시공 전후" ? " ba" : "") + '">' + c.vt + '</span></div>' +
       '<div><span class="ttl">' + esc(c.title) + '</span><span class="cmeta">' + tg + c.d + ' 게시</span></div>' +
-      '<a href="https://youtu.be/' + c.id + '" target="_blank" rel="noopener" data-vid="' + c.id + '" data-vtitle="' + esc(c.title) + '">' + ico("play") + '영상 보기<span class="ext">외부 이동</span></a></li>';
+      '<a href="https://youtu.be/' + c.id + '" target="_blank" rel="noopener" data-vid="' + c.id + '" data-vtitle="' + esc(c.title) + '">' + ico("play") + '영상 보기<span class="sr">: ' + esc(c.title) + '</span><span class="ext">외부 이동</span></a></li>';
   }
   /* 특허와 인증: 종류별 증서 모음, 누르면 크게 보기 */
   function certList(){ return CERTS.filter(function(c){ return c.k === state.certKind; }); }
@@ -167,7 +167,7 @@
   function vidRow(c, i, kind){
     return '<li class="case"' + (i !== undefined ? ' data-nrow="' + i + '"' : "") + '><div class="kind">' + kind + '</div>' +
       '<div><span class="ttl">' + esc(c.title) + '</span><span class="cmeta">' + (c.tg ? esc(c.tg) + ' · ' : "") + c.d + ' 게시</span></div>' +
-      '<a href="https://youtu.be/' + c.id + '" target="_blank" rel="noopener" data-vid="' + c.id + '" data-vtitle="' + esc(c.title) + '">' + ico("play") + '영상 보기<span class="ext">외부 이동</span></a></li>';
+      '<a href="https://youtu.be/' + c.id + '" target="_blank" rel="noopener" data-vid="' + c.id + '" data-vtitle="' + esc(c.title) + '">' + ico("play") + '영상 보기<span class="sr">: ' + esc(c.title) + '</span><span class="ext">외부 이동</span></a></li>';
   }
   function newsHTML(){
     var cnt = function(g){ return NEWS.filter(function(n){ return n.g===g; }).length; };
@@ -257,6 +257,12 @@
       });
     }
     function count(list, key, val){ return list.filter(function(c){ return c[key]===val; }).length; }
+    function selBox(key, label, cur, opts){
+      return '<div class="fsel"><label for="f-' + key + '">' + label + '</label><select id="f-' + key + '" data-csel="' + key + '">' + opts.map(function(o){
+        var off = o[2] === 0 && o[0] !== cur && o[0] !== "all";
+        return '<option value="' + o[0] + '"' + (o[0] === cur ? " selected" : "") + (off ? " disabled" : "") + '>' + o[1] + ' (' + o[2] + '편)</option>';
+      }).join("") + '</select></div>';
+    }
     function tabBtn(attr, val, label, n, sel){
       var off = n === 0 && !sel;
       return '<button type="button" class="tab" ' + attr + '="' + val + '" aria-pressed="' + sel + '"' + (off ? " disabled" : "") + '>' + label + '<span class="n">' + n + '</span></button>';
@@ -267,12 +273,12 @@
       { key:"wall", name:"외벽", sub:count(byPart, "part", "wall") + "편" },
       { key:"floor", name:"바닥", sub:count(byPart, "part", "floor") + "편" }
     ], "sm") + (state.casePart !== "all" ? '<p style="margin-top:6px"><button type="button" class="pall" data-cpart="all">모든 부위 보기</button></p>' : "");
-    var tt = tabBtn("data-ctype", "all", "전체", byType.length, state.caseType==="all") + CASE_TYPES.filter(function(t){ return count(CASES, "type", t[0]) > 0; }).map(function(t){
-      return tabBtn("data-ctype", t[0], t[1], count(byType, "type", t[0]), state.caseType===t[0]);
-    }).join("");
-    var vv = tabBtn("data-cvt", "all", "전체", byVt.length, state.caseVt==="all") + CASE_VT.filter(function(v){ return count(CASES, "vt", v) > 0; }).map(function(v){
-      return tabBtn("data-cvt", v, v, count(byVt, "vt", v), state.caseVt===v);
-    }).join("");
+    var tt = selBox("type", "건물 종류", state.caseType, [["all", "전체", byType.length]].concat(CASE_TYPES.filter(function(t){ return count(CASES, "type", t[0]) > 0; }).map(function(t){
+      return [t[0], t[1], count(byType, "type", t[0])];
+    })));
+    var vv = selBox("vt", "영상 종류", state.caseVt, [["all", "전체", byVt.length]].concat(CASE_VT.filter(function(v){ return count(CASES, "vt", v) > 0; }).map(function(v){
+      return [v, v, count(byVt, "vt", v)];
+    })));
     var rows = filt("none");
     var shown = rows.slice(0, state.caseShow);
     var any = state.casePart!=="all" || state.caseType!=="all" || state.caseVt!=="all";
@@ -283,8 +289,7 @@
     return '<section class="sec"><div class="wrap"><h1>우리 건물과 비슷한 사례를 찾으세요</h1>' +
       '<p class="lede">옥상남TV 영상 가운데 지붕, 외벽, 바닥을 시공한 ' + CASES.length + '편입니다. 부위, 건물 종류, 영상 종류를 고르면 비슷한 영상만 남습니다. 영상을 누르면 창으로 재생됩니다. 전체 영상은 <a href="https://www.youtube.com/@roofmanTV" target="_blank" rel="noopener">옥상남TV</a>' + EXT + '에서 볼 수 있습니다.</p>' +
       tp +
-      '<div class="tabs compact" role="group" aria-label="건물 종류 선택"><span class="group-label">건물 종류</span>' + tt + '</div>' +
-      '<div class="tabs compact" role="group" aria-label="영상 종류 선택"><span class="group-label">영상 종류</span>' + vv + '</div>' +
+      '<div class="fsels">' + tt + vv + '</div>' +
       '<p class="cnt" aria-live="polite">' + rows.length + '편<span>' + (rows.length > shown.length ? ', 최신순으로 ' + shown.length + '편을 보여 줍니다' : ', 최신순') + '</span></p>' + list + more +
       '<p class="fnote">' + CASES_NOTE + '</p></div></section>' + bandHTML();
   }
@@ -303,7 +308,7 @@
       '<section class="sec alt" id="areka"><div class="wrap"><div class="two"><div><h2>에어레카</h2>' +
         '<h3 style="margin-top:12px">무엇을 하는가</h3><p class="lede" style="margin-top:4px">AI 기반 건축물 외벽 균열 정밀 진단 시스템입니다. AI·드론 기술로 건물을 더 정밀하게 관리하고, 데이터 기반 진단으로 위험 요소를 더 빠르게 발견하고 더 안전하게 대응합니다.</p>' +
         '<h3 style="margin-top:16px">결과는 무엇인가</h3><p class="lede" style="margin-top:4px">건물의 상태를 데이터로 기록하고, 보수 시공 과정과 결과를 객관적으로 확인할 수 있도록 돕는 건물 유지보수 플랫폼입니다. 건물을 3D로 확인하고, AI 균열 진단부터 보수 시공, 결과 검증까지 연결합니다.</p>' +
-        '<p class="src" style="font-size:14px;color:var(--muted)">출처: <a href="' + VID + '" target="_blank" rel="noopener">옥상남TV 영상</a>' + EXT + ', 2026-11-23 게시</p>' +
+        '<p class="src" style="font-size:15px;color:var(--muted)">출처: <a href="' + VID + '" target="_blank" rel="noopener">옥상남TV 영상</a>' + EXT + ', 2026-11-23 게시</p>' +
         '<h3 style="margin-top:16px">지금 진행하는 일</h3><div class="promo"><b>에어레카 프로젝트 50</b><p>' + PROJ + '</p><p class="src">신청 기간 확인 필요. 신청 방법은 영상에서 확인하세요.</p></div></div>' +
       '<div><h2>연혁</h2><ul class="rows"><li><b>2025년 12월</b> 에어레카(AI 기반 건축물 외벽 균열 정밀 진단 시스템) 런칭</li><li><b>2025년 12월</b> 환경표지 인증 갱신(루프가드, 방수 바닥재용 페인트)</li></ul>' +
       '<p class="lede">전체 연혁은 <a href="https://pentech.kr/kor/about/history.html" target="_blank" rel="noopener">기존 사이트</a>' + EXT + '에서 볼 수 있습니다.</p></div></div></div></section>' +
@@ -336,13 +341,13 @@
         '<p class="warnbox">이 시제품은 문의를 보내지 않습니다. 입력 확인 화면만 동작하니 실제 이름, 전화번호, 이메일은 적지 마세요.</p>' +
         '<fieldset><legend>문의 종류</legend><div class="radios">' + ["견적문의","협약문의","에어레카 프로젝트 50 문의"].map(function(k){ return '<label><input type="radio" name="kind" value="' + k + '"' + (state.kind===k ? " checked" : "") + '>' + k + '</label>'; }).join("") + '</div>' +
         '<p class="projnote">에어레카 프로젝트 50의 신청 방법과 기간은 <a href="' + VID + '" target="_blank" rel="noopener">옥상남TV 영상</a>' + EXT + '에서 확인하세요.</p></fieldset>' +
-        '<div class="field" data-f="name"><label for="f-name">담당자명<span class="req">필수</span></label><input id="f-name" type="text" autocomplete="off"><p class="err" hidden></p></div>' +
+        '<div class="field" data-f="name"><label for="f-name">담당자명<span class="req">필수</span></label><input id="f-name" type="text" autocomplete="off"><p class="err" id="err-name" role="alert" hidden></p></div>' +
         '<div class="field" data-f="company"><label for="f-company">회사명<span class="opt">선택</span></label><input id="f-company" type="text" autocomplete="off"></div>' +
-        '<div class="field" data-f="tel"><label for="f-tel">연락처<span class="req">필수</span></label><input id="f-tel" type="tel" inputmode="tel" placeholder="예: 010-0000-0000" autocomplete="off"><p class="err" hidden></p></div>' +
-        '<div class="field" data-f="email"><label for="f-email">이메일<span class="opt">선택</span></label><input id="f-email" type="email" placeholder="예: name@example.com" autocomplete="off"><p class="err" hidden></p></div>' +
-        '<div class="field" data-f="body"><label for="f-body">문의 내용<span class="req">필수</span></label><textarea id="f-body" placeholder="예: 옥상 누수, 건물 종류, 궁금한 점"></textarea><p class="err" hidden></p></div>' +
+        '<div class="field" data-f="tel"><label for="f-tel">연락처<span class="req">필수</span></label><input id="f-tel" type="tel" inputmode="tel" placeholder="예: 010-0000-0000" autocomplete="off"><p class="err" id="err-tel" role="alert" hidden></p></div>' +
+        '<div class="field" data-f="email"><label for="f-email">이메일<span class="opt">선택</span></label><input id="f-email" type="email" placeholder="예: name@example.com" autocomplete="off"><p class="err" id="err-email" role="alert" hidden></p></div>' +
+        '<div class="field" data-f="body"><label for="f-body">문의 내용<span class="req">필수</span></label><textarea id="f-body" placeholder="예: 옥상 누수, 건물 종류, 궁금한 점"></textarea><p class="err" id="err-body" role="alert" hidden></p></div>' +
         '<div class="field"><label for="f-file">사진이나 도면<span class="opt">선택</span></label><input id="f-file" type="file"></div>' +
-        '<div><label class="consent" id="consent"><input id="f-agree" type="checkbox"><span>개인정보 수집에 동의합니다. 문의에 대한 회신 목적으로만 사용되며, 문의 응대 후 파기됩니다.</span></label><p class="err" id="agree-err" hidden>동의에 체크해야 입력 확인을 마칠 수 있습니다.</p></div>' +
+        '<div><label class="consent" id="consent"><input id="f-agree" type="checkbox"><span>개인정보 수집에 동의합니다. 문의에 대한 회신 목적으로만 사용되며, 문의 응대 후 파기됩니다.</span></label><p class="err" id="agree-err" role="alert" hidden>동의에 체크해야 입력 확인을 마칠 수 있습니다.</p></div>' +
         '<div><button type="submit" class="btn">입력 확인</button></div><div id="inq-result" aria-live="polite"></div></form>' +
       '<aside><h2 style="font-size:26px;margin-bottom:10px">상담 후에는 이렇게 진행됩니다</h2><ol class="flow">' +
         '<li><span class="n">1</span><span><b>상담 신청</b><span class="d">문제가 생긴 곳과 건물 종류를 알려 주세요.</span></span></li>' +
@@ -352,9 +357,10 @@
   }
   function setErr(field, msg){
     var box = document.querySelector('[data-f="' + field + '"]'); if(!box) return;
-    var p = box.querySelector(".err");
+    var p = box.querySelector(".err"), inp = box.querySelector("input,textarea");
     box.classList.toggle("bad", !!msg);
     if(p){ p.hidden = !msg; p.textContent = msg || ""; }
+    if(inp && p){ if(msg){ inp.setAttribute("aria-invalid", "true"); inp.setAttribute("aria-describedby", p.id); } else { inp.removeAttribute("aria-invalid"); inp.removeAttribute("aria-describedby"); } }
   }
   function validateForm(){
     var ok = true, first = null;
@@ -371,7 +377,9 @@
     var agree = document.getElementById("f-agree").checked;
     document.getElementById("agree-err").hidden = agree;
     document.getElementById("consent").classList.toggle("bad", !agree);
-    if(!agree){ ok = false; if(!first) first = document.getElementById("f-agree"); }
+    var ag = document.getElementById("f-agree");
+    if(agree){ ag.removeAttribute("aria-invalid"); ag.removeAttribute("aria-describedby"); } else { ag.setAttribute("aria-invalid", "true"); ag.setAttribute("aria-describedby", "agree-err"); }
+    if(!agree){ ok = false; if(!first) first = ag; }
     return { ok:ok, first:first };
   }
 
@@ -386,6 +394,7 @@
     view.classList.toggle("enter", !!animate);
     if(animPick){ var pk = view.querySelector(".pick"); if(pk) pk.classList.add("pk-anim"); animPick = false; }
     document.title = TITLES[r];
+    if(r === "cases") syncCaseUrl();
     document.querySelectorAll("[data-route]").forEach(function(a){
       if(a.dataset.route === r) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
     });
@@ -397,6 +406,19 @@
     var kind = q.get("kind"); if(["견적문의","협약문의","에어레카 프로젝트 50 문의"].indexOf(kind) >= 0){ state.kind = kind; }
     var g = q.get("g"); if(g && FAQ_GROUPS.indexOf(g) >= 0){ state.faq = g; state.faqOpen = -1; }
     var cert = q.get("cert"); if(cert === "tm" || cert === "pt" || cert === "eco"){ state.certKind = cert; }
+    var cp = q.get("cpart"); if(cp === "roof" || cp === "wall" || cp === "floor"){ state.casePart = cp; }
+    var ct = q.get("ctype"); if(ct && CASE_TYPES.some(function(t){ return t[0] === ct; })){ state.caseType = ct; }
+    var cv = q.get("cvt"); if(cv && CASE_VT.indexOf(cv) >= 0){ state.caseVt = cv; }
+  }
+  /* 시공사례에서 고른 부위, 건물 종류, 영상 종류를 주소에 남겨 새로고침과 공유가 되게 한다 */
+  function syncCaseUrl(){
+    if(!window.history || !history.replaceState || !location.pathname) return;
+    var q = new URLSearchParams();
+    if(state.casePart !== "all") q.set("cpart", state.casePart);
+    if(state.caseType !== "all") q.set("ctype", state.caseType);
+    if(state.caseVt !== "all") q.set("cvt", state.caseVt);
+    var s = q.toString();
+    history.replaceState(null, "", location.pathname + (s ? "?" + s : ""));
   }
   function focusBy(sel){ var el = view.querySelector(sel); if(el) el.focus(); }
 
@@ -414,9 +436,7 @@
     if(t.dataset.open !== undefined){ location.href = "methods.html?part=" + t.dataset.open; return; }
     if(t.dataset.part !== undefined){ state.part = t.dataset.part; render(); focusBy('[data-part="' + state.part + '"]'); return; }
     if(t.dataset.cpart !== undefined){ state.casePart = t.dataset.cpart; state.caseShow = 20; animPick = true; render(); focusBy('[data-cpart="' + t.dataset.cpart + '"]'); return; }
-    if(t.dataset.ctype !== undefined){ state.caseType = t.dataset.ctype; state.caseShow = 20; render(); focusBy('[data-ctype="' + t.dataset.ctype + '"]'); return; }
-    if(t.dataset.cvt !== undefined){ state.caseVt = t.dataset.cvt; state.caseShow = 20; render(); focusBy('[data-cvt="' + t.dataset.cvt + '"]'); return; }
-    if(t.dataset.creset !== undefined){ state.casePart = "all"; state.caseType = "all"; state.caseVt = "all"; state.caseShow = 20; render(); focusBy('[data-ctype="all"]'); return; }
+    if(t.dataset.creset !== undefined){ state.casePart = "all"; state.caseType = "all"; state.caseVt = "all"; state.caseShow = 20; render(); focusBy('[data-csel="type"]'); return; }
     if(t.dataset.ckind !== undefined){ state.certKind = t.dataset.ckind; render(); focusBy('[data-ckind="' + t.dataset.ckind + '"]'); return; }
     if(t.dataset.cert !== undefined){ lbOpen(Number(t.dataset.cert), t); return; }
     if(t.dataset.lb !== undefined){ if(t.dataset.lb === "close") lbClose(); else lbStep(t.dataset.lb === "next" ? 1 : -1); return; }
@@ -430,6 +450,11 @@
       render(); focusBy('[data-qa="' + i + '"]');
     }
   });
+  document.addEventListener("change", function(e){
+    var s = e.target, k = s.dataset && s.dataset.csel; if(!k) return;
+    if(k === "type") state.caseType = s.value; else state.caseVt = s.value;
+    state.caseShow = 20; render(); focusBy('[data-csel="' + k + '"]');
+  });
   document.addEventListener("submit", function(e){
     if(e.target.id !== "inq") return;
     e.preventDefault();
@@ -439,7 +464,7 @@
   });
   document.addEventListener("input", function(e){
     var f = e.target.closest("[data-f]"); if(f && f.classList.contains("bad")){ setErr(f.dataset.f, ""); }
-    if(e.target.id === "f-agree" && e.target.checked){ document.getElementById("agree-err").hidden = true; document.getElementById("consent").classList.remove("bad"); }
+    if(e.target.id === "f-agree" && e.target.checked){ document.getElementById("agree-err").hidden = true; document.getElementById("consent").classList.remove("bad"); e.target.removeAttribute("aria-invalid"); e.target.removeAttribute("aria-describedby"); }
   });
 
   readParams();
