@@ -8,11 +8,11 @@
   var state = { kind:"견적문의", part:"roof", step:1, casePart:"all", caseType:"all", caseVt:"all", caseShow:20, newsGrp:"all", newsShow:10, certKind:"tm", faq:"전체", faqOpen:-1 };
   var VID = "https://www.youtube.com/watch?v=b615Dmhrm4k";
   var PROJ = "2027년 외벽 균열 보수 및 재도장 공사를 계획 중인 단지의 신청을 받아, 50개 단지를 선정해 에어레카 1차 서비스를 무료로 제공합니다.";
-  var PROJ_SRC = '출처: 옥상남TV 영상, 2026-11-23 게시. 2026년 11월 19일 에어레카 출범식에서 공개되었습니다.';
+  var PROJ_SRC = '2026년 11월 19일 에어레카 출범식에서 공개되었습니다.';
   var animPick = false;
   var pbandClosed = false;
   try { pbandClosed = sessionStorage.getItem("pentech-pband") === "1"; } catch(e) {}
-  /* 사진: pentech.kr의 공법 소개 쪽에 있는 시공 현장 사진. 데이터 주소로 내장 */
+  /* 사진: 데이터 주소로 내장 */
   var PICKPH = {
     roof:["list_01_example_03","list_01_example_01","list_01_example_04"],
     wall:["list_02_example_01","list_02_example_04","list_02_example_06"],
@@ -33,7 +33,7 @@
   function baHTML(name){
     var p = BA[name]; if(!p) return "";
     return '<figure class="ba"><div><p class="batag">시공 전</p>' + photo(p.before, p.bAlt) + '</div><div><p class="batag after">' + p.afterLabel + '</p>' + photo(p.after, p.aAlt) + '</div>' +
-      '<figcaption class="phsrc">같은 현장의 공정 사진, 출처: pentech.kr(㈜펜테크)</figcaption></figure>';
+      '<figcaption class="phsrc">같은 현장의 공정 사진</figcaption></figure>';
   }
   function photo(key, alt){ return '<img src="' + "images/" + key + ".webp" + '" alt="' + esc(alt) + '" loading="lazy">'; }
 
@@ -57,7 +57,7 @@
         '<span class="pimg">' + photo(p[0], PART_LABEL[x.key] + " 시공 현장 사진") + '</span>' +
         '<span class="pthumbs">' + photo(p[1], PART_LABEL[x.key] + " 시공 현장 사진 2") + photo(p[2], PART_LABEL[x.key] + " 시공 현장 사진 3") + '</span>' +
         '<span class="t"><span class="pn">' + x.name + '</span><span class="pc">' + x.sub + '</span></span></button>';
-    }).join("") + '</div><p class="pcap">사진 출처: pentech.kr의 공법 소개 쪽 시공 사진(㈜펜테크)</p>';
+    }).join("") + '</div>';
   }
   var STEP_CLS = ["s1","s2","s3","s4","s5","s6","s7"];
 
@@ -98,7 +98,7 @@
       return '<li><button type="button" class="cert" data-cert="' + i + '" aria-label="' + esc(c.t) + ' 크게 보기"><img src="images/certs/' + c.n + '" alt="' + esc(c.t) + '" loading="lazy" decoding="async" width="595" height="842"><span class="cap">' + esc(c.t) + '</span></button></li>';
     }).join("");
     return '<div class="tabs compact" role="group" aria-label="증서 종류 선택"><span class="group-label">증서 종류</span>' + tabs + '</div><ul class="certgrid">' + items + '</ul>' +
-      '<p class="fnote">출처: 기존 사이트(pentech.kr) 특허 및 인증. 기존 사이트는 상표등록증을 \'상품등록증\' 탭에 두었습니다. 증서 이미지는 기존 사이트의 것을 그대로 가져왔습니다.</p>';
+      '';
   }
   /* 증서 크게 보기: 화면 위에 뜨는 창. Esc, 좌우 화살표로 조작 */
   var lb = { el:null, i:0, from:null };
@@ -238,7 +238,7 @@
     var part = PARTS.filter(function(p){ return p.key===state.part; })[0];
     var items = part.items.map(function(m){
       return '<div class="method"><h2>' + m.name + '<small>' + m.kind + '</small></h2><p class="note symptom">' + esc(m.symptom) + '</p>' +
-        '<div class="mside">' + baHTML(m.name) + '<div class="mph">' + (METHPH[m.name] || []).map(function(k){ return photo(k, m.name + " 시공 현장 사진"); }).join("") + '</div><p class="phsrc">' + (BA[m.name] ? "완성된 다른 현장의 사진" : "시공 현장 사진") + ', 출처: pentech.kr(㈜펜테크)</p></div><ul>' +
+        '<div class="mside">' + baHTML(m.name) + '<div class="mph">' + (METHPH[m.name] || []).map(function(k){ return photo(k, m.name + " 시공 현장 사진"); }).join("") + '</div><p class="phsrc">' + (BA[m.name] ? "완성된 다른 현장의 사진" : "시공 현장 사진") + '</p></div><ul>' +
         m.points.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' +
         '<p class="more"><a href="faq.html?g=' + encodeURIComponent(m.faq) + '">' + m.name + ' 질문 보기</a></p></div>';
     }).join("");
@@ -247,7 +247,7 @@
     return '<section class="phead"><div class="wrap"><h1>문제가 생긴 곳으로 공법을 찾으세요</h1>' +
       '<p class="lede">지붕, 외벽, 바닥 중에서 고르면 그 부위의 증상과 공법이 나옵니다.</p></div></section><section class="sec"><div class="wrap">' +
       '<div class="tabs" role="group" aria-label="부위 선택">' + tabs + '</div>' + items + steps +
-      '<div class="cmp"><h2>기존 방식과 무엇이 다른가</h2><p class="lede">많이 쓰는 방식과 비교한 내용입니다. 문장은 기존 사이트의 질문과 답에서 옮겼습니다.</p>' + compareTable(state.part) + '</div></div></section>' +
+      '<div class="cmp"><h2>기존 방식과 무엇이 다른가</h2><p class="lede">많이 쓰는 방식과 비교한 내용입니다.</p>' + compareTable(state.part) + '</div></div></section>' +
       '<section class="sec alt"><div class="wrap"><h2>처음 듣는 말</h2><p class="lede">공법 설명에 나오는 용어입니다. 누르면 풀이가 열립니다.</p><div style="margin-top:14px">' + gloss + '</div></div></section>' + bandHTML();
   }
 
@@ -295,7 +295,7 @@
       '<p class="lede">옥상남TV 영상 가운데 지붕, 외벽, 바닥을 시공한 ' + CASES.length + '편입니다. 부위, 건물 종류, 영상 종류를 고르면 비슷한 영상만 남습니다. 영상을 누르면 창으로 재생됩니다. 전체 영상은 <a href="https://www.youtube.com/@roofmanTV" target="_blank" rel="noopener">옥상남TV</a>' + EXT + '에서 볼 수 있습니다.</p></div></section><section class="sec"><div class="wrap">' +
       '<div class="cgrid"><div class="cside" role="group" aria-label="영상 조건">' + tp + '<div class="fsels">' + tt + vv + '</div></div><div class="cmain">' +
       '<p class="cnt" aria-live="polite">' + rows.length + '편<span>' + (rows.length > shown.length ? ', 최신순으로 ' + shown.length + '편을 보여 줍니다' : ', 최신순') + '</span></p>' + list + more +
-      '<p class="fnote">' + CASES_NOTE + '</p></div></div></div></section>' + bandHTML();
+      '</div></div></div></section>' + bandHTML();
   }
 
   /* 연혁: 시기(era) 넷, 최근 순. 시기 안에서 연도, 달, 내용 순 */
@@ -319,24 +319,24 @@
       '<ul class="jump" aria-label="이 쪽의 구역으로 이동"><li><a href="#history">연혁</a></li><li><a href="#certs">특허와 인증</a></li><li><a href="#areka">에어레카</a></li><li><a href="#areka-videos">에어레카 영상</a></li><li><a href="#news">회사 소식 영상</a></li><li><a href="#press">언론</a></li><li><a href="#partner">협약 문의</a></li></ul></div></section>' +
       '<section class="sec alt" id="history"><div class="wrap"><h2>연혁</h2>' +
       '<p class="lede">2007년 4월 ㈜펜테크 설립부터 2025년 12월까지, 네 시기로 나누어 최근 순으로 적었습니다.</p>' + historyHTML() +
-      '<p class="fnote">연혁은 pentech.kr 회사소개의 연혁 쪽에서 2026-12-06에 옮겨 적었습니다. 시기 이름과 소제목도 그 쪽의 것입니다. 원본은 <a href="https://pentech.kr/kor/about/history.html" target="_blank" rel="noopener">기존 사이트 연혁</a>' + EXT + '에서 볼 수 있습니다.</p></div></section>' +
+      '</div></section>' +
       '<section class="sec" id="certs"><div class="wrap"><h2>특허와 인증</h2>' +
-      '<p class="lede">기존 사이트의 특허 및 인증 쪽에 올라온 증서입니다. 증서를 누르면 크게 볼 수 있습니다.</p>' + certHTML() + '</div></section>' +
+      '<p class="lede">특허와 인증 증서입니다. 증서를 누르면 크게 볼 수 있습니다.</p>' + certHTML() + '</div></section>' +
       '<section class="sec alt" id="areka"><div class="wrap"><div class="two"><div><h2>에어레카</h2>' +
         '<h3 style="margin-top:12px">무엇을 하는가</h3><p class="lede" style="margin-top:4px">AI 기반 건축물 외벽 균열 정밀 진단 시스템입니다. AI·드론 기술로 건물을 더 정밀하게 관리하고, 데이터 기반 진단으로 위험 요소를 더 빠르게 발견하고 더 안전하게 대응합니다.</p>' +
         '<h3 style="margin-top:16px">결과는 무엇인가</h3><p class="lede" style="margin-top:4px">건물의 상태를 데이터로 기록하고, 보수 시공 과정과 결과를 객관적으로 확인할 수 있도록 돕는 건물 유지보수 플랫폼입니다. 건물을 3D로 확인하고, AI 균열 진단부터 보수 시공, 결과 검증까지 연결합니다.</p>' +
-        '<p class="src" style="font-size:calc(15px*var(--fs));color:var(--muted)">출처: <a href="' + VID + '" target="_blank" rel="noopener">옥상남TV 영상</a>' + EXT + ', 2026-11-23 게시</p>' +
+        '<p class="src" style="font-size:calc(16px*var(--fs));color:var(--muted)">에어레카를 소개한 영상: <a href="' + VID + '" target="_blank" rel="noopener">옥상남TV 영상</a>' + EXT + '</p>' +
         '</div><div><h2>지금 진행하는 일</h2><div class="promo"><b>에어레카 프로젝트 50</b><p>' + PROJ + '</p></div></div>' +
       '</div></div></section>' +
       '<section class="sec" id="areka-videos"><div class="wrap"><h2>에어레카 영상 ' + AREKA.length + '편</h2>' +
       '<p class="lede">AI 드론 진단 현장, 출범식, 전시 소개를 옥상남TV에서 모았습니다. 영상을 누르면 창으로 재생됩니다.</p><ul class="rows">' + AREKA.map(function(c){ return vidRow(c, undefined, "에어레카"); }).join("") + '</ul></div></section>' +
       '<section class="sec alt" id="news"><div class="wrap"><h2>옥상남TV 회사 소식 ' + NEWS.length + '편</h2>' +
       '<p class="lede">업무협약, 전시와 박람회, 해외 활동, 행사 영상입니다. 시공 영상은 시공사례에서 볼 수 있습니다.</p>' + newsHTML() +
-      '<p class="fnote">영상 목록은 옥상남TV 동영상 탭의 공개 영상 393편을 2026-12-03에 모아 제목과 설명으로 나눈 것입니다. 분류는 제목과 설명에 적힌 말을 따랐고, 제목은 유튜브 원제에서 해시태그와 편 번호를 덜어낸 것입니다.</p></div></section>' +
+      '</div></section>' +
       '<section class="sec" id="press"><div class="wrap"><h2>언론에서 본 펜테크</h2>' +
-      '<p class="lede">기존 사이트 언론보도의 기사 제목과 매체명입니다. 예시로 3건을 골랐고, 게재일은 확인하지 못해 적지 않았습니다.</p><ul class="rows">' + press + '</ul>' +
-      '<p class="lede">전체 기사는 <a href="https://pentech.kr/kor/news/list_gallery.html" target="_blank" rel="noopener">기존 사이트 언론보도</a>' + EXT + '에서 볼 수 있습니다.</p></div></section>' +
-      '<section class="sec alt" id="partner"><div class="wrap"><h2>함께할 협약사를 찾습니다</h2><p class="lede">협약을 원하시면 상담 신청에서 문의 종류를 "협약문의"로 고르세요. 협약사 리스트는 <a href="https://pentech.kr/kor/partner/list.html" target="_blank" rel="noopener">기존 사이트</a>' + EXT + '에 있습니다.</p>' +
+      '<p class="lede">언론에 소개된 기사입니다.</p><ul class="rows">' + press + '</ul>' +
+      '<p class="lede">전체 기사는 <a href="https://pentech.kr/kor/news/list_gallery.html" target="_blank" rel="noopener">언론보도 쪽</a>' + EXT + '에서 볼 수 있습니다.</p></div></section>' +
+      '<section class="sec alt" id="partner"><div class="wrap"><h2>함께할 협약사를 찾습니다</h2><p class="lede">협약을 원하시면 상담 신청에서 문의 종류를 "협약문의"로 고르세요. 협약사 리스트는 <a href="https://pentech.kr/kor/partner/list.html" target="_blank" rel="noopener">협약사 리스트 쪽</a>' + EXT + '에 있습니다.</p>' +
       '<p style="margin-top:18px"><a class="btn line" href="inquiry.html">협약 문의하기</a></p></div></section>' + bandHTML();
   }
 
@@ -359,7 +359,7 @@
       '<div class="formgrid"><form id="inq" novalidate>' +
         '<p class="warnbox">이 사이트의 상담 신청 폼은 실제로 문의를 보내지 않습니다. 입력 확인 화면만 동작하니 실제 이름, 전화번호, 이메일은 적지 마세요.</p>' +
         '<fieldset><legend>문의 종류</legend><div class="radios">' + ["견적문의","협약문의","에어레카 프로젝트 50 문의"].map(function(k){ return '<label><input type="radio" name="kind" value="' + k + '"' + (state.kind===k ? " checked" : "") + '>' + k + '</label>'; }).join("") + '</div>' +
-        '<p class="projnote">에어레카 프로젝트 50의 신청 방법과 기간은 <a href="' + VID + '" target="_blank" rel="noopener">옥상남TV 영상</a>' + EXT + '에서 확인하세요.</p></fieldset>' +
+        '</fieldset>' +
         '<div class="field" data-f="name"><label for="f-name">담당자명<span class="req">필수</span></label><input id="f-name" type="text" autocomplete="off"><p class="err" id="err-name" role="alert" hidden></p></div>' +
         '<div class="field" data-f="company"><label for="f-company">회사명<span class="opt">선택</span></label><input id="f-company" type="text" autocomplete="off"></div>' +
         '<div class="field" data-f="tel"><label for="f-tel">연락처<span class="req">필수</span></label><input id="f-tel" type="tel" inputmode="tel" placeholder="예: 010-0000-0000" autocomplete="off"><p class="err" id="err-tel" role="alert" hidden></p></div>' +
