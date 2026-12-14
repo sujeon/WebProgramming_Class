@@ -191,7 +191,7 @@
     var list = shown.map(function(p, i){
       return '<li class="case" data-prow="' + i + '"><div class="kind' + (p.src ? "" : " un") + '">' + (p.src ? esc(p.src) : "언론보도") + '</div>' +
         '<div><span class="ttl">' + esc(p.t) + '</span><span class="cmeta">' + p.d + '</span></div>' +
-        '<a href="' + p.u + '" target="_blank" rel="noopener">기사 보기<span class="sr">: ' + esc(p.t) + '</span><span class="ext">외부 이동</span></a></li>';
+        '<a href="' + p.u + '" target="_blank" rel="noopener">기사 보기<span class="sr">: ' + esc(p.t) + ' (새 창)</span></a></li>';
     }).join("");
     return '<div class="tabs compact" role="group" aria-label="연도 선택"><span class="group-label">연도</span>' + tabs + '</div>' +
       '<p class="cnt" aria-live="polite">' + rows.length + '건<span>' + (rows.length > shown.length ? ', 최신순으로 ' + shown.length + '건을 보여 줍니다' : ', 최신순') + '</span></p>' +
@@ -418,7 +418,7 @@
 
   /* ── 쪽 정하기: 각 HTML의 body에 data-page가 적혀 있다 ── */
   var ROUTES = { home:viewHome, methods:viewMethods, cases:viewCases, about:viewAbout, faq:viewFaq, inquiry:viewInquiry };
-  var TITLES = { home:"펜테크 어디가 문제인가요", methods:"공법 찾기 | 펜테크", cases:"시공사례 | 펜테크", about:"회사소개 | 펜테크", faq:"자주 묻는 질문 | 펜테크", inquiry:"상담 신청 | 펜테크" };
+  var TITLES = { home:"펜테크", methods:"펜테크", cases:"펜테크", about:"펜테크", faq:"펜테크", inquiry:"펜테크" };
   var view = document.getElementById("view");
   function routeName(){ var p = document.body.dataset.page; return ROUTES[p] ? p : "home"; }
   function render(animate){
