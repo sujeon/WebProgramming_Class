@@ -539,3 +539,5 @@ main p a:not(.btn),footer p a,footer dd a,.fnote a{display:inline-block;padding-
 .two .more{margin-top:16px}
 .two .more a{font-weight:600;color:var(--navy);text-underline-offset:4px}
 html[data-fs="xl"] .aflow{grid-template-columns:minmax(0,1fr);gap:16px}
+/* 언론보도의 기사 링크: 새 창에서 열린다는 표시는 보이게, 글자와 간격을 둔다 */
+.case a .ext{margin-left:8px;font-size:calc(16px*var(--fs));font-weight:400;color:var(--muted)}

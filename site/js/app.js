@@ -4,7 +4,7 @@
 
   /* ── 작은 도구 ── */
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-  var state = { kind:"견적문의", part:"roof", step:1, casePart:"all", caseType:"all", caseVt:"all", caseShow:20, newsGrp:"all", newsShow:10, certKind:"tm", faq:"전체", faqOpen:-1 };
+  var state = { kind:"견적문의", part:"roof", step:1, casePart:"all", caseType:"all", caseVt:"all", caseShow:20, newsGrp:"all", newsShow:10, pressYear:"all", pressShow:10, certKind:"tm", faq:"전체", faqOpen:-1 };
   var VID = "https://www.youtube.com/watch?v=b615Dmhrm4k";
   var PROJ = "2027년 외벽 균열 보수 및 재도장 공사를 계획 중인 단지의 신청을 받아, 50개 단지를 선정해 에어레카 1차 서비스를 무료로 제공합니다.";
   var PROJ_SRC = '2026년 11월 19일 에어레카 출범식에서 공개되었습니다.';
@@ -24,7 +24,7 @@
     "펜터가드":["list_03_example_01","list_03_example_04"],
     "로드가드":["list_04_example_01"]
   };
-  /* 같은 현장으로 확인되는 공정 사진 쌍(월터가드, 로드가드). 다른 공법은 같은 현장 쌍이 확인되지 않아 없다 */
+  /* 같은 현장의 공정 사진 쌍(월터가드, 로드가드) */
   var BA = {
     "월터가드":{ before:"list_02_step_01", after:"list_02_step_04", afterLabel:"시공 중", bAlt:"월터가드 시공 전, 얼룩이 진 외벽", aAlt:"월터가드 시공 중, 일부가 흰색으로 도장된 외벽" },
     "로드가드":{ before:"list_04_step_06", after:"list_04_step_10", afterLabel:"시공 후", bAlt:"로드가드 시공 전, 회색 보행로", aAlt:"로드가드 시공 후, 붉은색으로 포장된 보행로" }
@@ -66,7 +66,7 @@
       return '<li style="--i:' + i + '"><button type="button" data-step="' + s.n + '" aria-pressed="' + (state.step===s.n) + '"><span class="sw ' + STEP_CLS[i] + '"></span><span class="lab"><span class="n">' + s.n + '</span><span class="nm">' + esc(s.name) + '</span></span></button></li>';
     }).join("");
     var cur = STEPS[state.step-1];
-    return '<div data-steps-root><h3>지붕 방수 7공정, 루프가드</h3><p class="chip-note">공정마다 바르는 방수재의 색이 달라서, 전문가가 아니어도 공정이 진행되는 것을 눈으로 확인할 수 있습니다. 색은 도식입니다.</p>' +
+    return '<div data-steps-root><h3>지붕 방수 7공정, 루프가드</h3><p class="chip-note">공정마다 바르는 방수재의 색이 달라서, 전문가가 아니어도 공정이 진행되는 것을 눈으로 확인할 수 있습니다.</p>' +
       '<ol class="chips" style="margin-top:14px">' + chips + '</ol>' +
       '<p class="chip-desc" aria-live="polite"><strong>' + cur.n + '공정 ' + esc(cur.name) + '.</strong> ' + esc(cur.desc) + '</p></div>';
   }
@@ -81,7 +81,7 @@
 
   function caseRow(c, i){
     var tg = c.tg ? esc(c.tg) + ', ' : "";
-    return '<li class="case"' + (i !== undefined ? ' data-row="' + i + '"' : "") + '><div class="kind' + (c.type === "미확인" ? " un" : "") + '">' + (c.type === "미확인" ? "종류 미확인" : c.type) + '<span>' + PART_LABEL[c.part] + '</span>' +
+    return '<li class="case"' + (i !== undefined ? ' data-row="' + i + '"' : "") + '><div class="kind' + (c.type === "미확인" ? " un" : "") + '">' + (c.type === "미확인" ? "기타" : c.type) + '<span>' + PART_LABEL[c.part] + '</span>' +
       '<span class="vt' + (c.vt === "시공 전후" ? " ba" : "") + '">' + c.vt + '</span></div>' +
       '<div><span class="ttl">' + esc(c.title) + '</span><span class="cmeta">' + tg + c.d + ' 게시</span></div>' +
       '<a href="https://youtu.be/' + c.id + '" target="_blank" rel="noopener" data-vid="' + c.id + '" data-vtitle="' + esc(c.title) + '">' + ico("play") + '영상 보기<span class="sr">: ' + esc(c.title) + '</span></a></li>';
@@ -182,6 +182,22 @@
       '<ul class="rows">' + shown.map(function(n, i){ return vidRow(n, i, n.g); }).join("") + '</ul>' +
       (rows.length > shown.length ? '<div class="morebox"><button type="button" class="btn line" data-nmore="' + shown.length + '">소식 ' + Math.min(10, rows.length - shown.length) + '편 더 보기</button></div>' : "");
   }
+  function pressHTML(){
+    var years = []; PRESS.forEach(function(p){ var y = p.d.slice(0, 4); if(years.indexOf(y) < 0) years.push(y); });
+    var tabs = '<button type="button" class="tab" data-pyear="all" aria-pressed="' + (state.pressYear==="all") + '">전체<span class="n">' + PRESS.length + '</span></button>' +
+      years.map(function(y){ var n = PRESS.filter(function(p){ return p.d.slice(0, 4)===y; }).length; return '<button type="button" class="tab" data-pyear="' + y + '" aria-pressed="' + (state.pressYear===y) + '">' + y + '년<span class="n">' + n + '</span></button>'; }).join("");
+    var rows = PRESS.filter(function(p){ return state.pressYear==="all" || p.d.slice(0, 4)===state.pressYear; });
+    var shown = rows.slice(0, state.pressShow);
+    var list = shown.map(function(p, i){
+      return '<li class="case" data-prow="' + i + '"><div class="kind' + (p.src ? "" : " un") + '">' + (p.src ? esc(p.src) : "언론보도") + '</div>' +
+        '<div><span class="ttl">' + esc(p.t) + '</span><span class="cmeta">' + p.d + '</span></div>' +
+        '<a href="' + p.u + '" target="_blank" rel="noopener">기사 보기<span class="sr">: ' + esc(p.t) + '</span><span class="ext">외부 이동</span></a></li>';
+    }).join("");
+    return '<div class="tabs compact" role="group" aria-label="연도 선택"><span class="group-label">연도</span>' + tabs + '</div>' +
+      '<p class="cnt" aria-live="polite">' + rows.length + '건<span>' + (rows.length > shown.length ? ', 최신순으로 ' + shown.length + '건을 보여 줍니다' : ', 최신순') + '</span></p>' +
+      '<ul class="rows">' + list + '</ul>' +
+      (rows.length > shown.length ? '<div class="morebox"><button type="button" class="btn line" data-pmore="' + shown.length + '">기사 ' + Math.min(10, rows.length - shown.length) + '건 더 보기</button></div>' : "");
+  }
   function bandHTML(){
     if(document.body.dataset.page === "home") return "";
     return '<section class="band"><div class="wrap"><h2>민원은 줄이고, 책임은 분명하게. 상담이 필요하신가요?</h2><a class="btn" href="inquiry.html">상담 신청</a></div></section>';
@@ -227,7 +243,7 @@
             return '<li><a href="about.html?cert=' + k[0] + '#certs"><span class="bigno">' + n + '<small>건</small></span>' + k[1] + '</a></li>';
           }).join("") + '</ul></div>' +
         '<div><h2>' + ico("cube") + '에어레카</h2><p class="lede">AI 기반 건축물 외벽 균열 정밀 진단 시스템입니다. 2025년 12월에 런칭했습니다. 경험에 데이터를 더합니다.</p><ol class="aflow" aria-label="에어레카 진행 순서"><li><span class="fno">1</span><b>AI 균열 진단</b><span class="fdesc">AI와 드론으로 외벽 균열을 찾아 데이터로 기록합니다.</span></li><li><span class="fno">2</span><b>보수 시공</b><span class="fdesc">진단한 균열을 보수하고 다시 칠합니다.</span></li><li><span class="fno">3</span><b>결과 검증</b><span class="fdesc">시공 뒤 드론으로 다시 점검해 결과를 확인합니다.</span></li></ol><p class="more"><a href="about.html#areka">에어레카 자세히 보기</a></p></div></div></div></section>' +
-      '<section class="sec alt"><div class="wrap"><h2>비슷한 건물의 시공사례</h2><p class="lede">지붕, 외벽, 바닥에서 하나씩 골랐습니다. 영상을 누르면 창으로 재생됩니다.</p><ul class="rows">' + picks + '</ul>' +
+      '<section class="sec alt"><div class="wrap"><h2>비슷한 건물의 시공사례</h2><p class="lede">영상을 누르면 창으로 재생됩니다.</p><ul class="rows">' + picks + '</ul>' +
         '<p style="margin-top:20px"><a class="btn line" href="cases.html">시공사례 전체 보기</a></p></div></section>' + bandHTML();
   }
 
@@ -246,7 +262,7 @@
     return '<section class="phead"><div class="wrap"><h1>문제가 생긴 곳으로 공법을 찾으세요</h1>' +
       '<p class="lede">지붕, 외벽, 바닥 중에서 고르면 그 부위의 증상과 공법이 나옵니다.</p></div></section><section class="sec"><div class="wrap">' +
       '<div class="tabs" role="group" aria-label="부위 선택">' + tabs + '</div>' + items + steps +
-      '<div class="cmp"><h2>기존 방식과 무엇이 다른가</h2><p class="lede">많이 쓰는 방식과 비교한 내용입니다.</p>' + compareTable(state.part) + '</div></div></section>' +
+      '<div class="cmp"><h2>기존 방식과 무엇이 다른가</h2>' + compareTable(state.part) + '</div></div></section>' +
       '<section class="sec alt"><div class="wrap"><h2>처음 듣는 말</h2><p class="lede">공법 설명에 나오는 용어입니다. 누르면 풀이가 열립니다.</p><div style="margin-top:14px">' + gloss + '</div></div></section>' + bandHTML();
   }
 
@@ -312,12 +328,11 @@
 
   /* ── 화면: 회사소개 ── */
   function viewAbout(){
-    var press = PRESS.map(function(p){ return '<li class="press"><span class="src">' + esc(p.src) + '</span>' + esc(p.t) + '</li>'; }).join("");
     return '<section class="phead"><div class="wrap"><h1>건설보수를 전문으로 하는 기업 ㈜펜테크</h1>' +
       '<p class="lede">정확한 공법과 검증된 기술력으로 건축물에 새로운 가치를 더하고, 안전한 주거 환경과 지속가능한 미래 공간을 만들어갑니다.</p>' +
       '<ul class="jump" aria-label="이 쪽의 구역으로 이동"><li><a href="#history">연혁</a></li><li><a href="#certs">특허와 인증</a></li><li><a href="#areka">에어레카</a></li><li><a href="#areka-videos">에어레카 영상</a></li><li><a href="#news">회사 소식 영상</a></li><li><a href="#press">언론</a></li><li><a href="#partner">협약 문의</a></li></ul></div></section>' +
       '<section class="sec alt" id="history"><div class="wrap"><h2>연혁</h2>' +
-      '<p class="lede">2007년 4월 ㈜펜테크 설립부터 2025년 12월까지, 네 시기로 나누어 최근 순으로 적었습니다.</p>' + historyHTML() +
+      '<p class="lede">2007년 4월 ㈜펜테크 설립부터 2025년 12월까지의 걸음입니다.</p>' + historyHTML() +
       '</div></section>' +
       '<section class="sec" id="certs"><div class="wrap"><h2>특허와 인증</h2>' +
       '<p class="lede">특허와 인증 증서입니다. 증서를 누르면 크게 볼 수 있습니다.</p>' + certHTML() + '</div></section>' +
@@ -328,13 +343,13 @@
         '</div><div><h2>지금 진행하는 일</h2><div class="promo"><b>에어레카 프로젝트 50</b><p>' + PROJ + '</p></div></div>' +
       '</div></div></section>' +
       '<section class="sec" id="areka-videos"><div class="wrap"><h2>에어레카 영상 ' + AREKA.length + '편</h2>' +
-      '<p class="lede">AI 드론 진단 현장, 출범식, 전시 소개를 옥상남TV에서 모았습니다. 영상을 누르면 창으로 재생됩니다.</p><ul class="rows">' + AREKA.map(function(c){ return vidRow(c, undefined, "에어레카"); }).join("") + '</ul></div></section>' +
+      '<p class="lede">AI 드론 진단 현장, 출범식, 전시 소개 영상입니다. 영상을 누르면 창으로 재생됩니다.</p><ul class="rows">' + AREKA.map(function(c){ return vidRow(c, undefined, "에어레카"); }).join("") + '</ul></div></section>' +
       '<section class="sec alt" id="news"><div class="wrap"><h2>옥상남TV 회사 소식 ' + NEWS.length + '편</h2>' +
       '<p class="lede">업무협약, 전시와 박람회, 해외 활동, 행사 영상입니다. 시공 영상은 시공사례에서 볼 수 있습니다.</p>' + newsHTML() +
       '</div></section>' +
       '<section class="sec" id="press"><div class="wrap"><h2>언론에서 본 펜테크</h2>' +
-      '<p class="lede">언론에 소개된 기사입니다.</p><ul class="rows">' + press + '</ul>' +
-      '<p class="lede">전체 기사는 <a href="https://pentech.kr/kor/news/list_gallery.html" target="_blank" rel="noopener">언론보도 쪽</a>' + '에서 볼 수 있습니다.</p></div></section>' +
+      '<p class="lede">기사를 누르면 새 창에서 열립니다.</p>' + pressHTML() +
+      '</div></section>' +
       '<section class="sec alt" id="partner"><div class="wrap"><h2>함께할 협약사를 찾습니다</h2><p class="lede">협약을 원하시면 상담 신청에서 문의 종류를 "협약문의"로 고르세요. 협약사 리스트는 <a href="https://pentech.kr/kor/partner/list.html" target="_blank" rel="noopener">협약사 리스트 쪽</a>' + '에 있습니다.</p>' +
       '<p style="margin-top:18px"><a class="btn line" href="inquiry.html">협약 문의하기</a></p></div></section>' + bandHTML();
   }
@@ -483,6 +498,8 @@
     if(t.dataset.cert !== undefined){ lbOpen(Number(t.dataset.cert), t); return; }
     if(t.dataset.lb !== undefined){ if(t.dataset.lb === "close") lbClose(); else lbStep(t.dataset.lb === "next" ? 1 : -1); return; }
     if(t.dataset.ngrp !== undefined){ state.newsGrp = t.dataset.ngrp; state.newsShow = 10; render(); focusBy('[data-ngrp="' + t.dataset.ngrp + '"]'); return; }
+    if(t.dataset.pyear !== undefined){ state.pressYear = t.dataset.pyear; state.pressShow = 10; render(); focusBy('[data-pyear="' + t.dataset.pyear + '"]'); return; }
+    if(t.dataset.pmore !== undefined){ var pf = Number(t.dataset.pmore); state.pressShow += 10; render(); focusBy('[data-prow="' + pf + '"] a'); return; }
     if(t.dataset.nmore !== undefined){ var nf = Number(t.dataset.nmore); state.newsShow += 10; render(); focusBy('[data-nrow="' + nf + '"] a'); return; }
     if(t.dataset.more !== undefined){ var from = Number(t.dataset.more); state.caseShow += 20; render(); focusBy('[data-row="' + from + '"] a'); return; }
     if(t.dataset.fgroup !== undefined){ state.faq = t.dataset.fgroup; state.faqOpen = -1; render(); focusBy('[data-fgroup="' + t.dataset.fgroup + '"]'); return; }
