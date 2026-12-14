@@ -31,7 +31,7 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{overflow-x:clip}
-body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:calc(18px*var(--fs));line-height:1.85;font-variant-numeric:tabular-nums;word-break:keep-all}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:calc(18px*var(--fs));line-height:1.85;font-variant-numeric:tabular-nums;word-break:keep-all}
 a{color:inherit;text-underline-offset:4px}
 strong,b{font-weight:600}
 p{margin:0}
@@ -199,7 +199,7 @@ main{outline:none}
 .case .cmeta{display:block;margin-top:2px;font-size:calc(16px*var(--fs));line-height:1.55;color:var(--muted)}
 .case .kind span.vt{display:inline-block;margin-top:4px;font:600 calc(16px*var(--fs))/1.5 var(--body);color:var(--navy);border:2px solid var(--navy);padding:0 8px}
 .case .kind span.vt.ba{background:var(--go-deep);border-color:var(--go-deep);color:var(--on-dark)}
-.case a .ext,.case a .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.case a .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tabs.compact{gap:6px;margin:10px 0 8px}
 .fsels{display:flex;flex-wrap:wrap;gap:10px 32px;margin:12px 0 4px}
 .fsel{display:flex;align-items:center;gap:10px}
@@ -234,7 +234,6 @@ section[id]{scroll-margin-top:90px}
 body.lbopen{overflow:hidden}
 .fnote{margin-top:26px;font-size:calc(16px*var(--fs));line-height:1.7;color:var(--muted);max-width:52em}
 .press .src{display:inline-block;font-weight:600;color:var(--navy);margin-right:10px}
-.ext{font-size:calc(16px*var(--fs));font-weight:400;color:var(--muted);margin-left:5px}
 
 /* 탭 */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 16px;align-items:center}
@@ -312,7 +311,6 @@ legend{font-weight:600;margin-bottom:6px}
 
 footer{background:var(--ink);color:var(--dim);padding-block:30px 44px;font-size:calc(16px*var(--fs));line-height:1.8}
 footer a{color:var(--on-dark);display:inline-block;padding-block:4px}
-footer .ext{color:var(--dim)}
 footer p{max-width:64em}
 footer p+p{margin-top:4px}
 footer dl{display:grid;grid-template-columns:auto 1fr;gap:2px 18px;margin:0 0 14px}
@@ -420,7 +418,6 @@ body[data-page="home"] footer .band+.wrap{padding-top:8px}
 .phead h1{color:var(--on-dark);font-size:calc(clamp(38px,5vw,64px)*var(--fs));line-height:1.15;max-width:14em}
 .phead .lede{color:var(--dim);max-width:40em;margin-top:16px}
 .phead a{color:var(--on-dark)}
-.phead .ext{color:var(--dim)}
 .phead .jump{margin-top:24px;gap:6px 26px}
 .phead .jump a{color:var(--on-dark);text-decoration-color:var(--signal);text-decoration-thickness:3px}
 .phead :focus-visible{outline-color:var(--on-dark)}
@@ -523,3 +520,22 @@ html[data-fs="large"] .formgrid>aside,html[data-fs="xl"] .formgrid>aside{positio
 @media (prefers-reduced-motion:reduce){.pband.closing,.pband.closing>.wrap{transition:none}}
 /* 글자 링크: 눌리는 범위를 위아래로 넓히되 줄 사이는 그대로 */
 main p a:not(.btn),footer p a,footer dd a,.fnote a{display:inline-block;padding-block:6px;margin-block:-6px}
+/* 건너뛰기 링크: 키보드로 처음 Tab을 누를 때만 보인다 */
+.skip{position:absolute;left:16px;top:-200px;z-index:50;padding:12px 20px;background:var(--navy);color:var(--on-dark);font-weight:700;text-decoration:none}
+.skip:focus{top:12px;outline-color:var(--signal)}
+/* 좁은 창, 200% 확대: 에어레카 띠는 단추를 아랫줄로 내리고, 머리말은 고정을 풀어 본문 자리를 돌려준다 */
+@media (max-width:900px){
+  .pband .wrap{flex-wrap:wrap}
+  .pband .ptxt{flex:1 1 100%}
+  .top{position:static}
+  .cside,.tabs.vert,.era-h,.formgrid>aside{top:16px}
+}
+/* 홈 에어레카 칸: 진단, 시공, 검증 세 단계. 왼쪽 증서 칸(6px 남색 선, 링크)과 높이를 맞추되 링크가 아니므로 2px 선 */
+.aflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;margin:16px 0 0;padding:0;list-style:none}
+.aflow li{border-top:2px solid var(--rule);padding-top:12px}
+.aflow .fno{display:block;font:800 calc(40px*var(--fs))/1.05 var(--head);letter-spacing:-.04em;color:var(--navy)}
+.aflow b{display:block;margin-top:6px;font-weight:600;color:var(--ink)}
+.aflow .fdesc{display:block;margin-top:4px;font-size:calc(16px*var(--fs));line-height:1.6;color:var(--muted)}
+.two .more{margin-top:16px}
+.two .more a{font-weight:600;color:var(--navy);text-underline-offset:4px}
+html[data-fs="xl"] .aflow{grid-template-columns:minmax(0,1fr);gap:16px}
