@@ -542,3 +542,10 @@ html[data-fs="xl"] .aflow{grid-template-columns:minmax(0,1fr);gap:16px}
 /* 홈 첫 화면 사진 입구: 사진 아래쪽이 화면 밖이면 이름이 화면 아래 끝에 머물고, 스크롤하면 원래 자리로 내려간다 */
 .ask .pk,.ask .pk[aria-pressed="true"]{display:flex;flex-direction:column;justify-content:flex-end;overflow:clip}
 .ask .pk .t,.ask .pk[aria-pressed="true"] .t{position:sticky;bottom:0;left:auto;right:auto;z-index:1}
+/* 시공사례: 고른 부위는 사진이 칸 너비만큼 커지고, 나머지 부위는 작은 줄로 남는다 */
+.cside .pick.sm .pk[aria-pressed="true"]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:10px 0;align-items:start;padding:8px 8px 12px}
+.cside .pick.sm .pk[aria-pressed="true"] .pimg{grid-column:1;grid-row:1;aspect-ratio:2/1}
+.cside .pick.sm .pk[aria-pressed="true"] .t{grid-column:1;grid-row:2;padding:0 4px}
+.cside .pick.sm .pk[aria-pressed="true"] .pn{font-size:calc(24px*var(--fs))}
+.cside .pick.sm.pk-anim .pk[aria-pressed="true"] .pimg{animation:pkzoom .3s ease}
+@keyframes pkzoom{from{opacity:.4;transform:scale(.6);transform-origin:top left}}
