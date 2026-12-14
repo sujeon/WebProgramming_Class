@@ -238,7 +238,7 @@
       syms + sheetHTML() + '</div></section>' +
       '<section class="sec"><div class="wrap"><div class="two">' +
         '<div><h2>' + ico("shield") + '인증과 특허로 확인합니다</h2><p class="lede">증서 이미지를 눌러 크게 볼 수 있습니다. 종류를 누르면 회사소개의 증서 모음으로 이동합니다.</p><ul class="proof">' +
-          [["pt", "특허증"], ["tm", "상품등록증"], ["eco", "환경표시 인증서"]].map(function(k){
+          [["pt", "특허증"], ["tm", "상표등록증"], ["eco", "환경표시 인증서"]].map(function(k){
             var n = CERTS.filter(function(c){ return c.k === k[0]; }).length;
             return '<li><a href="about.html?cert=' + k[0] + '#certs"><span class="bigno">' + n + '<small>건</small></span>' + k[1] + '</a></li>';
           }).join("") + '</ul></div>' +
