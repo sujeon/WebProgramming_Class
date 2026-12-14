@@ -539,3 +539,6 @@ main p a:not(.btn),footer p a,footer dd a,.fnote a{display:inline-block;padding-
 .two .more{margin-top:16px}
 .two .more a{font-weight:600;color:var(--navy);text-underline-offset:4px}
 html[data-fs="xl"] .aflow{grid-template-columns:minmax(0,1fr);gap:16px}
+/* 홈 첫 화면 사진 입구: 사진 아래쪽이 화면 밖이면 이름이 화면 아래 끝에 머물고, 스크롤하면 원래 자리로 내려간다 */
+.ask .pk,.ask .pk[aria-pressed="true"]{display:flex;flex-direction:column;justify-content:flex-end;overflow:clip}
+.ask .pk .t,.ask .pk[aria-pressed="true"] .t{position:sticky;bottom:0;left:auto;right:auto;z-index:1}
